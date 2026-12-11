@@ -6,13 +6,13 @@
   "use strict";
 
   const PAGE_META = {
-    "index.html": { badge: "§ 01 ARCHIVE", hint: "Editorial IP Vault & 3D Embossed Seal", img: "assets/images/work-photo-kyoto-arch.jpg" },
-    "catalog.html": { badge: "§ 02 CATALOG", hint: "8 Verified Books, Vinyls, Paintings & 3D Plates", img: "assets/images/work-art-matcha-oil.jpg" },
-    "register.html": { badge: "§ 03 REGISTER", hint: "Live SHA-256 Certificate Studio & Deposit", img: "assets/images/work-book-solstice.jpg" },
-    "licensing.html": { badge: "§ 04 LICENSING", hint: "Custom Territory & Sync Quote Valuation", img: "assets/images/work-music-vesper.jpg" },
-    "rights.html": { badge: "§ 05 RIGHTS", hint: "Chain-of-Title Verifier & DMCA Counsel", img: "assets/images/work-photo-atelier.jpg" },
-    "royalties.html": { badge: "§ 06 ROYALTIES", hint: "Co-Creator Split Calculator & Legal Clauses", img: "assets/images/work-music-vinyl-stack.jpg" },
-    "about.html": { badge: "§ 07 COUNSEL", hint: "Berne Treaties & Forensic Fingerprinting", img: "assets/images/work-digital-spatial.jpg" },
+    "index.html": { badge: "§ 01 HOME", hint: "Editorial IP Vault & 3D Embossed Seal", img: "assets/images/work-photo-kyoto-arch.jpg" },
+    "catalog.html": { badge: "§ 03 CATALOG", hint: "8 Verified Books, Vinyls, Paintings & 3D Plates", img: "assets/images/work-art-matcha-oil.jpg" },
+    "register.html": { badge: "§ 04 REGISTER", hint: "Live SHA-256 Certificate Studio & Deposit", img: "assets/images/work-book-solstice.jpg" },
+    "licensing.html": { badge: "§ 05 LICENSING", hint: "Custom Territory & Sync Quote Valuation", img: "assets/images/work-music-vesper.jpg" },
+    "rights.html": { badge: "§ 06 RIGHTS", hint: "Chain-of-Title Verifier & DMCA Counsel", img: "assets/images/work-photo-atelier.jpg" },
+    "royalties.html": { badge: "§ 07 ROYALTIES", hint: "Co-Creator Split Calculator & Legal Clauses", img: "assets/images/work-music-vinyl-stack.jpg" },
+    "about.html": { badge: "§ 02 ABOUT", hint: "Berne Treaties & Forensic Fingerprinting", img: "assets/images/work-digital-spatial.jpg" },
     "contact.html": { badge: "§ 08 CONCIERGE", hint: "Global IP Chambers & Urgent DMCA Desk", img: "assets/images/work-digital-uikit.jpg" },
     "404.html": { badge: "§ 404 INDEX", hint: "Unregistered Territory & Archive Search", img: "assets/images/work-book-solstice.jpg" },
     "maintenance.html": { badge: "§ STATUS", hint: "Node Geneva-01 Merkle Snapshot Calibration", img: "assets/images/work-digital-spatial.jpg" }
@@ -280,7 +280,7 @@
           <ul class="crx-folio-list">${dirLinks}</ul>
         </div>
         <div class="crx-card crx-foil-3d" style="align-self:center;padding:2rem">
-          <span id="crx-folio-prev-badge" class="crx-mono" style="font-size:0.7rem;color:var(--accent-caramel)">§ 01 ARCHIVE</span>
+          <span id="crx-folio-prev-badge" class="crx-mono" style="font-size:0.7rem;color:var(--accent-caramel)">§ 01 HOME</span>
           <div class="crx-work-media" style="margin-block:1rem;aspect-ratio:4/3">
             <img id="crx-folio-prev-img" class="crx-folio-preview-img" src="assets/images/work-photo-kyoto-arch.jpg" alt="Folio Plate Preview"/>
           </div>
@@ -303,10 +303,18 @@
     const prevDesc = qs("#crx-folio-prev-desc", folio);
 
     if (trigger) {
-      const closeFolio = () => { folio.classList.remove("is-open"); document.body.style.overflow = ""; };
-      trigger.addEventListener("click", () => { folio.classList.add("is-open"); document.body.style.overflow = "hidden"; });
+      if (!folio.hasAttribute("data-lenis-prevent")) folio.setAttribute("data-lenis-prevent", "");
+      const setLock = (locked) => {
+        if (typeof window.__crxLockScroll === "function") return window.__crxLockScroll(locked);
+        document.documentElement.classList.toggle("crx-scroll-lock", locked);
+        document.body.classList.toggle("crx-scroll-lock", locked);
+      };
+      const closeFolio = () => { folio.classList.remove("is-open"); setLock(false); };
+      trigger.addEventListener("click", () => { folio.classList.add("is-open"); setLock(true); });
       if (closeBtn) closeBtn.addEventListener("click", closeFolio);
       qsa("a", folio).forEach((a) => a.addEventListener("click", closeFolio));
+      folio.addEventListener("click", (e) => { if (e.target === folio) closeFolio(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && folio.classList.contains("is-open")) closeFolio(); });
     }
 
     // Dynamic Hover Artwork Preview inside Sitemap

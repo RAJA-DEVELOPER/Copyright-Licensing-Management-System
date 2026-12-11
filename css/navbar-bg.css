@@ -415,8 +415,16 @@
   .crx-burger { width: 32px; height: 32px; }
 }
 
-@media (max-width: 360px) {
-  .crx-brand-text { display: none; }
+@media (max-width: 340px) {
+  .crx-wing-brand { gap: 0.4rem; padding: 0.26rem 0.5rem 0.26rem 0.35rem; }
+  .crx-brand-crest { width: 28px; height: 28px; }
+  .crx-brand-name { font-size: 1rem; }
+  .crx-theme-segmented { height: 30px; }
+  .crx-theme-seg-thumb { width: 30px; left: 3px; }
+  .crx-theme-seg-label { width: 30px; }
+  .crx-theme-seg-label svg { width: 13px; height: 13px; }
+  [data-theme="dark"] .crx-theme-seg-thumb { transform: translateX(30px); }
+  .crx-burger { width: 28px; height: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

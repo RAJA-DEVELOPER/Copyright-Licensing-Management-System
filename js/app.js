@@ -27,6 +27,20 @@
     el.classList.add("crx-morph-enter");
   }
 
+  function lockScroll(locked) {
+    const on = !!locked;
+    document.documentElement.classList.toggle("crx-scroll-lock", on);
+    document.body.classList.toggle("crx-scroll-lock", on);
+    if (!on) {
+      document.documentElement.style.removeProperty("overflow");
+      document.body.style.removeProperty("overflow");
+    }
+    if (window.__crxLenis) {
+      try { on ? window.__crxLenis.stop() : window.__crxLenis.start(); } catch (e) {}
+    }
+  }
+  window.__crxLockScroll = lockScroll;
+
   async function computeSha256Hex(text) {
     try {
       if (window.crypto && window.crypto.subtle) {
@@ -301,7 +315,7 @@
       modal.setAttribute("aria-modal", "true");
       modal.setAttribute("aria-labelledby", "crx-modal-title");
       modal.innerHTML = `
-        <div class="crx-modal-dialog">
+        <div class="crx-modal-dialog" data-lenis-prevent>
           <button type="button" class="crx-modal-close" aria-label="Close modal">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
@@ -409,8 +423,9 @@
   function initFolioRailAndDrawer() {
     const folio = qs(".crx-folio-index-drawer"), trigger = qs(".crx-index-trigger"), closeBtn = qs(".crx-folio-close");
     if (folio && trigger) {
-      const closeFolio = () => { folio.classList.remove("is-open"); document.body.style.overflow = ""; };
-      trigger.addEventListener("click", () => { folio.classList.add("is-open"); document.body.style.overflow = "hidden"; });
+      if (!folio.hasAttribute("data-lenis-prevent")) folio.setAttribute("data-lenis-prevent", "");
+      const closeFolio = () => { folio.classList.remove("is-open"); window.__crxLockScroll(false); };
+      trigger.addEventListener("click", () => { folio.classList.add("is-open"); window.__crxLockScroll(true); });
       if (closeBtn) closeBtn.addEventListener("click", closeFolio);
       qsa("a", folio).forEach((a) => a.addEventListener("click", closeFolio));
     }
@@ -483,10 +498,29 @@
   function initMobileDrawer() {
     const burger = qs(".crx-burger"), drawer = qs(".crx-mobile-drawer"), closeBtn = qs(".crx-mobile-close");
     if (burger && drawer) {
-      burger.addEventListener("click", () => { drawer.classList.add("is-open"); document.body.style.overflow = "hidden"; });
-      const closeDrawer = () => { drawer.classList.remove("is-open"); document.body.style.overflow = ""; };
+      const links = qs(".crx-mobile-links", drawer);
+      if (links && !qs(".crx-mobile-head", drawer)) {
+        const head = document.createElement("div");
+        head.className = "crx-mobile-head";
+        head.innerHTML = `
+          <span class="crx-mobile-head-crest" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 6c2.5 3.2 2.5 8.8 0 12-2.5-3.2-2.5-8.8 0-12Z"/></svg></span>
+          <span class="crx-mobile-head-text"><strong>CopyRightX</strong><small>FOLIO INDEX</small></span>
+        `;
+        drawer.insertBefore(head, links);
+      }
+      if (links) {
+        const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+        qsa("a", links).forEach((a) => {
+          if ((a.getAttribute("href") || "").toLowerCase() === here) a.classList.add("is-current");
+        });
+      }
+      if (!drawer.hasAttribute("data-lenis-prevent")) drawer.setAttribute("data-lenis-prevent", "");
+      burger.addEventListener("click", () => { drawer.classList.add("is-open"); window.__crxLockScroll(true); });
+      const closeDrawer = () => { drawer.classList.remove("is-open"); window.__crxLockScroll(false); };
       if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
       qsa("a", drawer).forEach((a) => a.addEventListener("click", closeDrawer));
+      drawer.addEventListener("click", (e) => { if (e.target === drawer) closeDrawer(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer.classList.contains("is-open")) closeDrawer(); });
     }
   }
 
@@ -498,20 +532,29 @@
     if (!shutter) return;
     const layers = qsa(".crx-shutter-layer", shutter);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const setFlag = (on) => { try { on ? sessionStorage.setItem("crx-shutter-active", "1") : sessionStorage.removeItem("crx-shutter-active"); } catch (e) {} };
+    const hasFlag = () => { try { return sessionStorage.getItem("crx-shutter-active") === "1"; } catch (e) { return false; } };
     const resetShutterImmediate = () => {
       shutter.classList.remove("is-covering", "is-css-cover");
       layers.forEach((l) => { l.style.transform = "scaleY(0)"; l.style.transformOrigin = "top center"; });
     };
 
-    if (sessionStorage.getItem("crx-shutter-active") === "1" && !reduced) {
-      sessionStorage.removeItem("crx-shutter-active");
+    if (hasFlag() && !reduced) {
+      setFlag(false);
       if (window.gsap) {
-        window.gsap.set(layers, { scaleY: 1, transformOrigin: "top center" });
-        window.gsap.to([...layers].reverse(), { scaleY: 0, duration: 0.58, stagger: 0.06, ease: "power3.inOut", clearProps: "transform" });
+        try {
+          window.gsap.set(layers, { scaleY: 1, transformOrigin: "top center" });
+          window.gsap.to([...layers].reverse(), { scaleY: 0, duration: 0.58, stagger: 0.06, ease: "power3.inOut", clearProps: "transform", onComplete: resetShutterImmediate });
+        } catch (e) { resetShutterImmediate(); }
       } else resetShutterImmediate();
+      setTimeout(resetShutterImmediate, 1400);
+    } else {
+      setFlag(false);
+      resetShutterImmediate();
     }
 
     window.addEventListener("pageshow", (e) => { if (e.persisted) resetShutterImmediate(); });
+    window.addEventListener("pagehide", resetShutterImmediate);
     setTimeout(() => { if (!shutter.classList.contains("is-covering")) layers.forEach((l) => (l.style.transform = "scaleY(0)")); }, 1200);
 
     document.addEventListener("click", (e) => {
@@ -524,15 +567,21 @@
       if (url.pathname === window.location.pathname && url.hash) return;
       e.preventDefault();
       if (reduced) { window.location.href = anchor.href; return; }
-      sessionStorage.setItem("crx-shutter-active", "1");
+      setFlag(true);
       shutter.classList.add("is-covering");
-      if (window.gsap) {
-        window.gsap.set(layers, { scaleY: 0, transformOrigin: "bottom center" });
-        window.gsap.to(layers, { scaleY: 1, duration: 0.44, stagger: 0.065, ease: "power3.inOut", onComplete: () => (window.location.href = anchor.href) });
-      } else {
-        shutter.classList.add("is-css-cover");
-        setTimeout(() => (window.location.href = anchor.href), 480);
-      }
+      const target = anchor.href;
+      let navigated = false;
+      const go = () => { if (navigated) return; navigated = true; window.location.href = target; };
+      try {
+        if (window.gsap) {
+          window.gsap.set(layers, { scaleY: 0, transformOrigin: "bottom center" });
+          window.gsap.to(layers, { scaleY: 1, duration: 0.44, stagger: 0.065, ease: "power3.inOut", onComplete: go });
+        } else {
+          shutter.classList.add("is-css-cover");
+          setTimeout(go, 480);
+        }
+      } catch (err) { go(); }
+      setTimeout(go, 1600);
     });
   }
 
@@ -551,6 +600,7 @@
         touchMultiplier: 1.35,
         smoothWheel: true
       });
+      window.__crxLenis = lenisInstance;
       if (window.gsap && window.ScrollTrigger) {
         lenisInstance.on("scroll", window.ScrollTrigger.update);
         window.gsap.ticker.add((time) => lenisInstance.raf(time * 1000));
@@ -945,6 +995,7 @@
         </div>
       </div>`;
     modal.classList.add("is-open");
+    window.__crxLockScroll(true);
     initLoupes();
   }
 
@@ -952,10 +1003,10 @@
     const modal = qs("#crx-work-modal");
     if (!modal) return;
     const closeBtn = qs(".crx-modal-close", modal);
-    const close = () => modal.classList.remove("is-open");
+    const close = () => { modal.classList.remove("is-open"); window.__crxLockScroll(false); };
     if (closeBtn) closeBtn.addEventListener("click", close);
     modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("is-open")) close(); });
     document.addEventListener("click", (e) => {
       const trigger = e.target.closest(".crx-open-work");
       if (trigger) { e.stopPropagation(); openWorkModal(trigger.getAttribute("data-work-id")); return; }
@@ -1320,6 +1371,11 @@
   /* ------------------------------------------------------------------------
      10. Bootstrap
      ------------------------------------------------------------------------ */
+  window.addEventListener("pageshow", () => {
+    document.querySelectorAll(".crx-mobile-drawer.is-open, .crx-folio-index-drawer.is-open, .crx-modal-backdrop.is-open").forEach((el) => el.classList.remove("is-open"));
+    window.__crxLockScroll(false);
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     injectSharedLayers();
     initMobileDrawer();
