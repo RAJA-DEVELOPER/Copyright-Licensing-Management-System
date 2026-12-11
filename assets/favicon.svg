@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CopyRightX">
+  <defs>
+    <radialGradient id="crxFavSeal" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#2E5240"/>
+      <stop offset="100%" stop-color="#16291F"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="url(#crxFavSeal)" stroke="#C88A4B" stroke-width="2"/>
+  <circle cx="32" cy="32" r="26" fill="none" stroke="#E4B47D" stroke-width="1" stroke-dasharray="2.5 3" opacity="0.85"/>
+  <g fill="none" stroke="#E4B47D" stroke-width="2" stroke-linecap="round">
+    <path d="M32 13C40 21 40 43 32 51C24 43 24 21 32 13Z"/>
+    <path d="M16 32C24 24 40 24 48 32C40 40 24 40 16 32Z"/>
+  </g>
+  <circle cx="32" cy="32" r="2.4" fill="#E4B47D"/>
+</svg>

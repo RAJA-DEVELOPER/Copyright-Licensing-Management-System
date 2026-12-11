@@ -1,0 +1,425 @@
+/* ==========================================================================
+   CopyRightX — Advanced Background Shaders & Architectural Split-Wing Navbar
+   Dedicated CSS module with @property Houdini conic glow & flip typography
+   ========================================================================== */
+
+@property --crx-conic-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes crx-conic-spin {
+  to { --crx-conic-angle: 360deg; }
+}
+
+/* --------------------------------------------------------------------------
+   1. Layered WebGL2 Liquid Silk Shader + Compass Canvas Background
+   -------------------------------------------------------------------------- */
+.crx-webgl-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -4;
+  pointer-events: none;
+  display: block;
+  transform: translateZ(0);
+}
+
+.crx-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  pointer-events: none;
+  display: block;
+  transform: translateZ(0);
+}
+
+/* --------------------------------------------------------------------------
+   2. Advanced Split-Wing Architectural Header & Kinetic Prism Dock
+   -------------------------------------------------------------------------- */
+.crx-nav-wrap {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  padding-inline: clamp(0.85rem, 2.5vw, 2.5rem);
+  pointer-events: none;
+}
+
+.crx-nav {
+  pointer-events: auto;
+  max-width: 1440px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+.crx-nav::before {
+  display: none;
+}
+
+/* Left Wing: Embossed Wax Monogram + Active Page Folio Indicator */
+.crx-wing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.44rem 1.05rem 0.44rem 0.48rem;
+  border-radius: 9999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: var(--shadow-soft);
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.crx-wing-brand:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-caramel);
+}
+
+.crx-wing-page-pill {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  background: var(--accent-caramel-soft);
+  border: 1px solid rgba(200, 138, 75, 0.4);
+  color: var(--text-primary);
+  margin-left: 0.15rem;
+}
+
+/* Centerpiece: Kinetic Prism Navigation Dock with Houdini Conic Border */
+.crx-prism-dock {
+  justify-self: center;
+  position: relative;
+  padding: 0.32rem;
+  border-radius: 9999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: var(--shadow-soft);
+  isolation: isolate;
+}
+
+.crx-prism-dock::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--crx-conic-angle),
+    rgba(200, 138, 75, 0.75) 0deg,
+    rgba(127, 182, 133, 0.2) 90deg,
+    rgba(228, 180, 125, 0.85) 180deg,
+    rgba(33, 61, 47, 0.3) 270deg,
+    rgba(200, 138, 75, 0.75) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+  animation: crx-conic-spin 10s linear infinite;
+  pointer-events: none;
+}
+
+.crx-nav-links,
+.crx-dock-list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  list-style: none;
+}
+
+.crx-nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: end;
+}
+
+/* Luminous Sliding Pill + Caramel Bottom Light Bar */
+.crx-dock-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--accent-primary);
+  box-shadow: 0 8px 22px -6px rgba(33, 61, 47, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+[data-theme="dark"] .crx-dock-glow {
+  box-shadow: 0 0 24px -4px rgba(163, 230, 53, 0.45);
+}
+
+.crx-dock-glow::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent-caramel-bright);
+  box-shadow: 0 0 8px var(--accent-caramel);
+}
+
+.crx-dock-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.48rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 0.28s ease;
+}
+
+/* Split-Text Vertical Flipper Inside Nav Links */
+.crx-flip-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  height: 1.42em;
+  line-height: 1.42em;
+}
+
+.crx-flip-top,
+.crx-flip-bottom {
+  display: block;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.crx-flip-bottom {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08em;
+  letter-spacing: 0.01em;
+}
+
+.crx-dock-link:hover .crx-flip-top,
+.crx-dock-link.is-hover-pill .crx-flip-top {
+  transform: translateY(-100%);
+}
+
+.crx-dock-link:hover .crx-flip-bottom,
+.crx-dock-link.is-hover-pill .crx-flip-bottom {
+  transform: translateY(-100%);
+}
+
+.crx-dock-link.is-active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.crx-dock-link.is-hover-pill {
+  color: var(--accent-primary-ink);
+  font-weight: 600;
+}
+
+/* Floating Micro-Preview Tooltip beneath Center Dock */
+.crx-dock-preview {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px) scale(0.96);
+  min-width: 290px;
+  padding: 0.78rem 1.05rem;
+  border-radius: 18px;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  z-index: 5;
+}
+
+.crx-dock-preview.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* Right Wing: Studio Controls Capsule */
+.crx-wing-controls {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.38rem 0.32rem 0.55rem;
+  border-radius: 9999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Segmented Liquid Theme Switch (OAT / NOIR) */
+.crx-theme-segmented {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(128, 128, 128, 0.12);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  height: 36px;
+}
+
+.crx-theme-seg-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 44px;
+  height: calc(100% - 6px);
+  border-radius: 9999px;
+  background: var(--accent-primary);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .crx-theme-seg-thumb {
+  transform: translateX(44px);
+}
+
+.crx-theme-seg-label {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  transition: color 0.25s ease;
+}
+
+.crx-theme-seg-label svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+[data-theme="light"] .crx-theme-seg-label--oat,
+[data-theme="dark"] .crx-theme-seg-label--noir {
+  color: var(--accent-primary-ink);
+}
+
+/* Shimmering Primary Seal CTA inside Navbar */
+.crx-nav-seal-cta {
+  position: relative;
+  overflow: hidden;
+  padding: 0.54rem 1.18rem;
+  border-radius: 9999px;
+  background: var(--foil-gradient);
+  background-size: 200% 200%;
+  color: #151915;
+  font-size: 0.79rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  box-shadow: 0 8px 22px -6px rgba(200, 138, 75, 0.5);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-position 0.45s ease;
+}
+
+.crx-nav-seal-cta:hover {
+  transform: translateY(-2px) scale(1.02);
+  background-position: 100% 50%;
+}
+
+/* Vault Sitemap Split Curtain Hover Image Update */
+.crx-folio-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.32s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Responsive Breakpoints for Split-Wing Header */
+@media (max-width: 1340px) {
+  .crx-dock-link { padding: 0.44rem 0.64rem; font-size: 0.76rem; }
+  .crx-wing-page-pill { display: none; }
+}
+
+@media (max-width: 1140px) {
+  .crx-nav {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+  .crx-prism-dock { display: none; }
+  .crx-burger { display: inline-flex; }
+}
+
+@media (max-width: 620px) {
+  .crx-nav-seal-cta,
+  .crx-index-trigger { display: none; }
+  .crx-theme-segmented { transform: scale(0.92); }
+}
+
+/* Compact split-wing header for small phones — prevents horizontal overflow */
+@media (max-width: 560px) {
+  .crx-nav-wrap { top: 10px; padding-inline: 0.6rem; }
+  .crx-nav { gap: 0.5rem; }
+  .crx-wing-brand { gap: 0.5rem; padding: 0.3rem 0.65rem 0.3rem 0.4rem; }
+  .crx-brand-crest { width: 32px; height: 32px; }
+  .crx-brand-name { font-size: 1.1rem; }
+  .crx-brand-sub { display: none; }
+  .crx-wing-controls { gap: 0.3rem; padding: 0.28rem 0.32rem; }
+  .crx-theme-segmented { height: 32px; transform: none; }
+  .crx-theme-seg-thumb { width: 34px; left: 3px; }
+  .crx-theme-seg-label { width: 34px; font-size: 0.52rem; }
+  .crx-theme-seg-label svg { width: 14px; height: 14px; }
+  [data-theme="dark"] .crx-theme-seg-thumb { transform: translateX(34px); }
+  .crx-burger { width: 32px; height: 32px; }
+}
+
+@media (max-width: 360px) {
+  .crx-brand-text { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crx-prism-dock::before { animation: none !important; }
+  .crx-webgl-bg { opacity: 0.35; }
+}
